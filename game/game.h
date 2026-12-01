@@ -1,4 +1,3 @@
-
 #ifndef GAME
 #define GAME
 #include <SDL3/SDL.h>
@@ -15,11 +14,13 @@ class Game
         bool init(); 
         void kill(); 
         void createGrid();
+        void step();
         bool loop(); 
         unsigned countNeighbors(int row, int col);
     private: 
         SDL_Window* window = NULL;
         SDL_Renderer* renderer = NULL;
+        bool paused = false;
         std::vector<uint8_t>currentState;
         std::vector<uint8_t>nextState;
         

@@ -40,6 +40,19 @@ void Game::createGrid()
 }
 
 
+void Game::step() 
+{
+    for(int i = 0; i < ROWS; i++) 
+    {
+        for(int j = 0; j < COLS; j++) 
+        {
+            int n = countNeighbors(i, j);
+            bool alive = currentState[i * COLS + j];
+            nextState[i * COLS + j] = alive ? (n == 2 || n == 3) : (n == 3);
+        }
+    }
+    std::swap(currentState, nextState);
+}
 bool Game::loop() 
 {   
     SDL_SetRenderDrawColor( renderer, 0, 0, 0, 0 );
@@ -51,19 +64,16 @@ bool Game::loop()
         { 
             return false;
         }
-        
-    } 
-    
-    for(int i = 0; i < ROWS; i++) 
-    {
-        for(int j = 0; j < COLS; j++) 
+        else if(event.type == SDL_EVENT_KEY_DOWN)
         {
-            int n = countNeighbors(i, j);
-            bool alive = currentState[i * COLS + j];
-            nextState[i * COLS + j] = alive ? (n == 2 || n == 3) : (n == 3);
+            if(event.key.key == SDLK_SPACE) 
+            {
+                paused = !paused;
+            }
         }
-    }
-    std::swap(currentState, nextState);
+    } 
+    if(!paused)
+        step();
    //Update window with current status of cells; 
      for(int i = 0; i < ROWS; i++) 
        {

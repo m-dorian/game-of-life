@@ -12,7 +12,7 @@ int main()
     
     while(game.loop()) 
     { 
-       SDL_Delay(100);
+        SDL_Delay(100);
     }
     
     game.kill(); 
