@@ -3,7 +3,6 @@
 #define GAME
 #include <SDL2/SDL.h>
 #include <vector>
-#include "../cell/cell.h"
 
 static constexpr int SCREEN_WIDTH = 1280; 
 static constexpr int SCREEN_HEIGHT = 720;

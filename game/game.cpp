@@ -1,4 +1,4 @@
- #include "../cell/cell.h"
+
  #include "game.h" 
  #include <vector>
 #include <iostream>
@@ -32,22 +32,10 @@ void Game::kill()
 }
 void Game::createGrid()
 {       
-        currentState.assign(ROWS * COLS, 0);
-        nextState.assign(ROWS * COLS, 0);
-        int x = 0;
-        int y = 0;
-        int i = 0;
-        while( i < ROWS)
-        {     
-                currentState[i] = (rand() % 4 == 2);
-                x += 10; 
-                if(x == SCREEN_WIDTH) 
-                { 
-                    y += 10; 
-                    x = 0;
-                    i++;
-                }
-        }
+    currentState.assign(ROWS * COLS, 0);
+    nextState.assign(ROWS * COLS, 0);
+    for (auto& cell : currentState)
+        cell = (rand() % 4 == 2);
 }
 
 
@@ -79,7 +67,7 @@ bool Game::loop()
        {
         for(int j = 0; j < COLS; j++) 
         {
-            SDL_Rect rect = { i, j, 10, 10};
+            SDL_Rect rect = { j * CELL_SIZE, i * CELL_SIZE, CELL_SIZE, CELL_SIZE};
             if(currentState[i * COLS + j]) 
             { 
                 SDL_SetRenderDrawColor( renderer, 0, 0, 0, 0);        
