@@ -5,23 +5,24 @@
 
 bool Game::init() 
 { 
-    if(SDL_Init(SDL_INIT_EVERYTHING) < 0) 
+    if(SDL_Init(SDL_INIT_VIDEO) < 0) 
     {
         std::cout << "Error initializing SDL: " << SDL_GetError() << std::endl; 
         return false; 
     }
-    window = SDL_CreateWindow("Game of Life", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 1280, 720, SDL_WINDOW_SHOWN); 
+    window = SDL_CreateWindow("Game of Life", SCREEN_WIDTH, SCREEN_HEIGHT, 0); 
     if(window == 0) 
     { 
         std::cout << "Error creating window: " << SDL_GetError() << std::endl; 
         return false; 
     }
-    renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
+    renderer = SDL_CreateRenderer(window, nullptr);
     if(renderer == 0) 
     {  
         std::cout << "Error creating renderer: " << SDL_GetError() << std::endl; 
         return false; 
     }
+    SDL_SetRenderVSync(renderer, 1);
     return true;
 }
 void Game::kill() 
@@ -46,10 +47,11 @@ bool Game::loop()
     SDL_Event event; 
     while(SDL_PollEvent(&event) != 0) 
     {   
-        if(event.type == SDL_QUIT)
+        if(event.type == SDL_EVENT_QUIT)
         { 
             return false;
         }
+        
     } 
     
     for(int i = 0; i < ROWS; i++) 
@@ -67,18 +69,18 @@ bool Game::loop()
        {
         for(int j = 0; j < COLS; j++) 
         {
-            SDL_Rect rect = { j * CELL_SIZE, i * CELL_SIZE, CELL_SIZE, CELL_SIZE};
+            SDL_FRect rect = { (float)j * CELL_SIZE, (float)i * CELL_SIZE, CELL_SIZE, CELL_SIZE};
             if(currentState[i * COLS + j]) 
             { 
                 SDL_SetRenderDrawColor( renderer, 0, 0, 0, 0);        
-                SDL_RenderDrawRect(renderer, &rect);
+                SDL_RenderRect(renderer, &rect);
                 SDL_SetRenderDrawColor( renderer, 255, 255, 255, 255);
                 SDL_RenderFillRect(renderer, &rect);
             }
             else 
             { 
                 SDL_SetRenderDrawColor( renderer, 0, 0, 0, 0);        
-                SDL_RenderDrawRect(renderer, &rect);
+                SDL_RenderRect(renderer, &rect);
                 SDL_SetRenderDrawColor( renderer, 0, 0, 100, 0);
                 SDL_RenderFillRect(renderer, &rect);
             }
