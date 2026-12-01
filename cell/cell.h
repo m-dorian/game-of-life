@@ -1,6 +1,6 @@
 #ifndef CELL 
 #define CELL 
-#include <vector>
+#include "../game/game.h"
 struct Cell 
 {   
     bool alive; 

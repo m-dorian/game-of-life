@@ -3,7 +3,13 @@
 #define GAME
 #include <SDL2/SDL.h>
 #include <vector>
-#include <../cell/cell.h>
+#include "../cell/cell.h"
+
+static constexpr int SCREEN_WIDTH = 1280; 
+static constexpr int SCREEN_HEIGHT = 720;
+static constexpr int CELL_SIZE = 10;
+static constexpr int COLS = SCREEN_WIDTH / CELL_SIZE; 
+static constexpr int ROWS = SCREEN_HEIGHT / CELL_SIZE;  
 class Game 
 { 
     public: 
@@ -11,11 +17,12 @@ class Game
         void kill(); 
         void createGrid();
         bool loop(); 
-        Cell* findCell(int givenX, int givenY);
+        unsigned countNeighbors(int row, int col);
     private: 
         SDL_Window* window = NULL;
         SDL_Renderer* renderer = NULL;
-        std::vector<Cell>state;
+        std::vector<uint8_t>currentState;
+        std::vector<uint8_t>nextState;
         
 }; 
 

@@ -31,35 +31,23 @@ void Game::kill()
     SDL_Quit();
 }
 void Game::createGrid()
-{ 
+{       
+        currentState.assign(ROWS * COLS, 0);
+        nextState.assign(ROWS * COLS, 0);
         int x = 0;
         int y = 0;
         int i = 0;
-        while( i < 72)
+        while( i < ROWS)
         {     
-                if(rand() % 4 == 2) { 
-                    state.push_back({x,y, true});
-                } else state.push_back({x,y, false});
+                currentState[i] = (rand() % 4 == 2);
                 x += 10; 
-                if(x == 1280) 
+                if(x == SCREEN_WIDTH) 
                 { 
                     y += 10; 
                     x = 0;
                     i++;
                 }
         }
-        for(size_t i = 0; i < state.size(); i++)
-        { 
-            state[i].top = findCell(state[i].x, state[i].y + 10); 
-            state[i].bottom = findCell(state[i].x, state[i].y  - 10); 
-            state[i].right = findCell(state[i].x + 10, state[i].y ); 
-            state[i].left = findCell(state[i].x- 10, state[i].y ); 
-            state[i].topRight = findCell(state[i].x + 10, state[i].y  + 10); 
-            state[i].topLeft = findCell(state[i].x - 10, state[i].y  + 10); 
-            state[i].bottomRight = findCell(state[i].x + 10, state[i].y  - 10); 
-            state[i].bottomLeft = findCell(state[i].x - 10, state[i].y - 10); 
-        }
-    
 }
 
 
@@ -76,49 +64,55 @@ bool Game::loop()
         }
     } 
     
-    for(int i = 0; i < state.size(); i++)
-    { 
-        state[i].checkNeighbors();
-    }
-    for(size_t i = 0; i < state.size(); i++) 
-    { 
-        if(state[i].alive) 
+    for(int i = 0; i < ROWS; i++) 
+    {
+        for(int j = 0; j < COLS; j++) 
         {
-        state[i].alive = state[i].neighbours == 2 || state[i].neighbours == 3;   
-        }
-        else 
-        { 
-        state[i].alive = state[i].neighbours == 3; 
+            int n = countNeighbors(i, j);
+            bool alive = currentState[i * COLS + j];
+            nextState[i * COLS + j] = alive ? (n == 2 || n == 3) : (n == 3);
         }
     }
+    std::swap(currentState, nextState);
    //Update window with current status of cells; 
-     for(int i = 0; i < state.size(); i++) 
+     for(int i = 0; i < ROWS; i++) 
        {
-        SDL_Rect rect = { state[i].x, state[i].y, 10, 10};
-        if(state[i].alive) 
-        { 
-            SDL_SetRenderDrawColor( renderer, 0, 0, 0, 0);        
-            SDL_RenderDrawRect(renderer, &rect);
-            SDL_SetRenderDrawColor( renderer, 255, 255, 255, 255);
-            SDL_RenderFillRect(renderer, &rect);
-        }
-        else 
-        { 
-            SDL_SetRenderDrawColor( renderer, 0, 0, 0, 0);        
-            SDL_RenderDrawRect(renderer, &rect);
-            SDL_SetRenderDrawColor( renderer, 0, 0, 100, 0);
-            SDL_RenderFillRect(renderer, &rect);
-        }
+        for(int j = 0; j < COLS; j++) 
+        {
+            SDL_Rect rect = { i, j, 10, 10};
+            if(currentState[i * COLS + j]) 
+            { 
+                SDL_SetRenderDrawColor( renderer, 0, 0, 0, 0);        
+                SDL_RenderDrawRect(renderer, &rect);
+                SDL_SetRenderDrawColor( renderer, 255, 255, 255, 255);
+                SDL_RenderFillRect(renderer, &rect);
+            }
+            else 
+            { 
+                SDL_SetRenderDrawColor( renderer, 0, 0, 0, 0);        
+                SDL_RenderDrawRect(renderer, &rect);
+                SDL_SetRenderDrawColor( renderer, 0, 0, 100, 0);
+                SDL_RenderFillRect(renderer, &rect);
+            }
+    }
        }
     SDL_RenderPresent(renderer);
     return true; 
 }
-Cell* Game::findCell(int givenX, int givenY)
+
+
+unsigned Game::countNeighbors(int row, int col)
 { 
-    for(int i = 0; i < state.size(); i++)
-    { 
-        if(state[i].x == givenX && state[i].y == givenY) return &state[i]; 
+    int count = 0;
+    for (int dr = -1; dr <= 1; dr++) {
+        for (int dc = -1; dc <= 1; dc++) {
+            if (dr == 0 && dc == 0) continue;
+            int r = row + dr, c = col + dc;
+            if (r < 0 || r >= ROWS || c < 0 || c >= COLS) continue;
+            if (currentState[r * COLS + c]) count++;
+        }
     }
-    return nullptr; 
+    return count;
+
 }
 
